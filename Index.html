@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A gift for you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum:#2a0f2e; --plum-2:#431a47; --pink:#ff4d8d; --magenta:#d81e5b;
+    --gold:#ffc857; --blush:#fff0f5;
+    --font:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font); color:var(--blush);
+    background:radial-gradient(ellipse at 50% 35%, var(--plum-2), var(--plum) 70%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2.2rem; padding:1.5rem; overflow:hidden; text-align:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+  .hint{opacity:.75;font-size:1.05rem}
+
+  /* ---- gift ---- */
+  .gift{
+    position:relative;width:200px;height:200px;border:0;background:none;cursor:pointer;
+    animation:bob 2.4s ease-in-out infinite; padding:0;
+  }
+  .gift:focus-visible{outline:3px solid var(--gold);outline-offset:12px;border-radius:12px}
+  .box{
+    position:absolute;left:12px;right:12px;bottom:0;height:120px;
+    background:linear-gradient(180deg,var(--pink),var(--magenta));
+    border-radius:0 0 14px 14px; box-shadow:0 22px 40px rgba(0,0,0,.45);
+  }
+  .lid{
+    position:absolute;left:0;right:0;top:34px;height:56px;
+    background:linear-gradient(180deg,#ff6aa0,var(--pink));
+    border-radius:12px; z-index:2; transform-origin:left bottom;
+    transition:transform .6s cubic-bezier(.3,1.4,.5,1);
+  }
+  .ribbon-v{
+    position:absolute;left:50%;width:34px;margin-left:-17px;background:var(--gold);
+  }
+  .box .ribbon-v{top:0;bottom:0}
+  .lid .ribbon-v{top:0;bottom:0}
+  .bow{
+    position:absolute;left:50%;top:-26px;width:70px;height:34px;margin-left:-35px;
+  }
+  .bow::before,.bow::after{
+    content:"";position:absolute;top:0;width:34px;height:30px;background:var(--gold);
+    border-radius:50% 50% 50% 0;
+  }
+  .bow::before{left:0;transform:rotate(-20deg)}
+  .bow::after{right:0;transform:scaleX(-1) rotate(-20deg)}
+  .gift.open{animation:none}
+  .gift.open .lid{transform:translate(-18px,-52px) rotate(-24deg)}
+  .glow{
+    position:absolute;left:30px;right:30px;top:60px;height:60px;border-radius:50%;
+    background:var(--gold);filter:blur(26px);opacity:0;transition:opacity .5s;z-index:1;
+  }
+  .gift.open .glow{opacity:.8}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+
+  /* ---- popup ---- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,5,24,.72);
+    display:flex;align-items:center;justify-content:center;padding:1.5rem;
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .card{
+    width:min(92vw,420px);background:var(--blush);color:var(--plum);
+    border-radius:22px;padding:2rem 1.6rem 1.6rem;
+    box-shadow:0 30px 70px rgba(0,0,0,.5);
+    transform:scale(.8) translateY(20px);transition:transform .35s cubic-bezier(.3,1.5,.5,1);
+  }
+  .overlay.show .card{transform:none}
+  .card .emoji{font-size:2.6rem;margin-bottom:.4rem}
+  .card h2{font-size:1.5rem;font-weight:800;line-height:1.25;margin-bottom:.8rem}
+  .card p{font-size:1.1rem;line-height:1.5;margin-bottom:1.4rem}
+  .card b{color:var(--magenta)}
+  .close{
+    font:inherit;font-weight:800;font-size:1.05rem;border:0;cursor:pointer;
+    background:var(--magenta);color:#fff;padding:.8rem 2rem;border-radius:999px;
+  }
+  .close:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+
+  /* floating hearts when opened */
+  .heart{position:fixed;bottom:-30px;font-size:1.6rem;pointer-events:none;animation:rise 2.6s ease-out forwards}
+  @keyframes rise{to{transform:translateY(-105vh) rotate(25deg);opacity:0}}
+
+  @media (prefers-reduced-motion:reduce){
+    .gift{animation:none}.heart{display:none}
+    .lid,.card,.overlay{transition:none}
+  }
+</style>
+</head>
+<body>
+  <h1>Tap the gift</h1>
+
+  <button class="gift" id="gift" aria-label="Tap to open your gift">
+    <div class="glow"></div>
+    <div class="lid"><div class="ribbon-v"></div><div class="bow"></div></div>
+    <div class="box"><div class="ribbon-v"></div></div>
+  </button>
+
+  <p class="hint">It's waiting for you</p>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="t">
+    <div class="card">
+      <div class="emoji">💋🎁</div>
+      <h2 id="t">To get your gift…</h2>
+      <p>You need to kiss <b>10 times</b> in <b>10 different places</b>. Then you get your gift! 😘</p>
+      <button class="close" id="close">Okay, challenge accepted</button>
+    </div>
+  </div>
+
+<script>
+  const gift = document.getElementById('gift');
+  const overlay = document.getElementById('overlay');
+  const closeBtn = document.getElementById('close');
+
+  function hearts(){
+    const set = ['💖','💋','💗','💝','❤️'];
+    for(let i=0;i<14;i++){
+      const h = document.createElement('span');
+      h.className='heart';
+      h.textContent=set[Math.floor(Math.random()*set.length)];
+      h.style.left=Math.random()*100+'vw';
+      h.style.animationDelay=Math.random()*0.8+'s';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),3600);
+    }
+  }
+
+  gift.addEventListener('click',()=>{
+    gift.classList.add('open');
+    hearts();
+    setTimeout(()=>{ overlay.classList.add('show'); closeBtn.focus(); },700);
+  });
+
+  function closePopup(){
+    overlay.classList.remove('show');
+    gift.classList.remove('open');
+    gift.focus();
+  }
+  closeBtn.addEventListener('click',closePopup);
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) closePopup(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePopup(); });
+</script>
+</body>
+</html>
